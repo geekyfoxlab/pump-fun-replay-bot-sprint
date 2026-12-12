@@ -55,19 +55,19 @@ export const DEFAULT_CONFIG: StrategyConfig = {
   flowTradesWindow: 12,
   minRecentBuys: 3,
   minWhaleFlushSol: 2.5,
-  stakeEquityShare: 0.22,
-  addUpBand: 0.03,
-  addDownBand: 0.10,
-  takeProfit: 0.26,
-  stopLoss: 0.18,
+  stakeEquityShare: 0.16,
+  addUpBand: 0.025,
+  addDownBand: 0.09,
+  takeProfit: 0.25,
+  stopLoss: 0.175,
   maxHoldSlots: 600,
-  cooldownSlots: 200,
-  maxEntriesPerMint: 3,
-  buySlippageBps: 600,
-  targetQualifyingMints: 22,
-  paceStartSecs: 43_200,
-  paceSpanSecs: 36_000,
-  probeLamports: 13_000_000n,
+  cooldownSlots: 220,
+  maxEntriesPerMint: 2,
+  buySlippageBps: 550,
+  targetQualifyingMints: 21,
+  paceStartSecs: 60_000,
+  paceSpanSecs: 24_000,
+  probeLamports: 12_500_000n,
 };
 
 const LAMPORTS = 1_000_000_000n;
@@ -261,8 +261,9 @@ export function createStrategy(p: StrategyConfig = DEFAULT_CONFIG): Bot {
         if (!c || c.complete) return 0n;
         const mk = marks.get(m);
         const b = getBook(m);
-        const rq = mk ? mk.rq : b.extRq + (b.offsetQ < 0n ? b.offsetQ : 0n);
-        return rq > 0n ? (rq * 96n) / BPS : 0n;
+        const baseRq = mk ? mk.rq : c.real_quote_reserves;
+        const shiftedRq = !mk && b.offsetQ < 0n ? baseRq + b.offsetQ : baseRq;
+        return shiftedRq > 0n ? (shiftedRq * 93n) / BPS : 0n;
       };
 
       // 1. 管理已持仓：止盈 / 止损 / 时间清退 / 折价带内分片建仓
